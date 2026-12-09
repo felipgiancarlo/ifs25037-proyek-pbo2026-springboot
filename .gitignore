@@ -1,0 +1,41 @@
+# Environment & local uploads
+.env
+!.env.example
+uploads/
+
+# Maven / Build
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Vaadin / Node frontend generated files
+node_modules/
+node/
+pnpm-lock.yaml
+.pnpm-store/
+src/main/frontend/generated/
+src/main/frontend/index.html
+vite.generated.ts
+webpack.generated.js
+types.d.ts
+package-lock.json
+yarn.lock
+bun.lockb
+.vaadin/
+
+# Database & Logs
+*.mv.db
+*.trace.db
+*.log
+
+# CI/CD artifacts
+latest-app.zip
+trivy-results.sarif
+.trivy-cache/
+.scannerwork/
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

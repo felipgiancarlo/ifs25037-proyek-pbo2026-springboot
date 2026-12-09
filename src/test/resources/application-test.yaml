@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:smartcanteen_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+app:
+  root-username: admin
+  root-password: admin1234
+  upload-dir: target/test-uploads
+  ai:
+    endpoint: https://delcom.org/api/v1
+    api-key: test-key
+    model: delcom-gpt
