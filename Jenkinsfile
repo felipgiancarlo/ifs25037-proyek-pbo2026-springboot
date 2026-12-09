@@ -50,13 +50,6 @@ pipeline {
                 sh '''
                     set -e
 
-                    # mvnw butuh curl + unzip untuk mengunduh Maven (image JDK tidak punya)
-                    apt-get update -qq
-                    apt-get install -y -qq curl unzip >/dev/null
-
-                    # simpan Maven wrapper di volume persisten (tidak unduh ulang tiap build)
-                    export HOME=/var/jenkins_home
-
                     echo "=== Java Runtime ==="
                     java -version
 
@@ -241,7 +234,7 @@ pipeline {
                     rm -f latest-app.zip app.jar
 
                     # Ambil fat JAR Spring Boot (abaikan *.jar.original)
-                    JAR="$(ls -1 target/*.jar 2>/dev/null | grep -v '\\.original$' | head -n 1 || true)"
+                    JAR="$(ls -1 target/*-SNAPSHOT.jar 2>/dev/null | grep -v '\\.original$' | head -n 1 || true)"
                     if [ -z "$JAR" ] || [ ! -f "$JAR" ]; then
                         echo "ERROR: Spring Boot JAR tidak ditemukan di target/"
                         ls -la target || true
