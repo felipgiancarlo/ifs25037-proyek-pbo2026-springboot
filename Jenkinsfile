@@ -50,6 +50,13 @@ pipeline {
                 sh '''
                     set -e
 
+                    # mvnw butuh curl + unzip untuk mengunduh Maven (image JDK tidak punya)
+                    apt-get update -qq
+                    apt-get install -y -qq curl unzip >/dev/null
+
+                    # simpan Maven wrapper di volume persisten (tidak unduh ulang tiap build)
+                    export HOME=/var/jenkins_home
+
                     echo "=== Java Runtime ==="
                     java -version
 
