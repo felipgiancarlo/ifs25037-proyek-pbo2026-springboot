@@ -13,7 +13,7 @@
 
     <groupId>org.delcom</groupId>
     <artifactId>ifs25037-proyek-pbo2026-springboot</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.0-SNAPSHOT</version>
     <name>ifs25037-proyek-pbo2026-springboot</name>
     <description>SmartCanteen: Prediksi Sisa Makanan Kantin - Proyek Akhir PBO 2026</description>
 
