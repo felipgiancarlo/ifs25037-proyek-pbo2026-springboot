@@ -131,7 +131,7 @@ vaadin-app-layout::part(navbar) {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #94A3B8;
+    color: #64748B;
     padding: 0.75rem 0.75rem 0.25rem 0.75rem;
 }
 
@@ -276,12 +276,12 @@ vaadin-app-layout::part(navbar) {
 
 .sc-auth-card vaadin-text-field[focused]::part(input-field),
 .sc-auth-card vaadin-password-field[focused]::part(input-field) {
-    border-color: #4F7DF3;
+    border-color: #2563EB;
     background-color: #F4F7FE;
 }
 
 .sc-auth-signin-btn {
-    background-color: #4F7DF3;
+    background-color: #2563EB;
     color: #FFFFFF;
     border-radius: 5px;
     font-weight: 500;
@@ -290,7 +290,7 @@ vaadin-app-layout::part(navbar) {
 }
 
 .sc-auth-signin-btn:hover {
-    background-color: #3B6BE8;
+    background-color: #1D4ED8;
 }
 
 /* Page Card Layout */
@@ -582,4 +582,15 @@ vaadin-dialog-overlay::part(footer) {
     box-sizing: border-box;
     line-height: 1.55;
     color: #1E3A8A;
+}
+
+/* Heading semantik tanpa mengubah tampilan */
+h1.sc-auth-brand-text {
+    margin: 0;
+}
+
+.sc-topbar-crumb h1 {
+    margin: 0;
+    font: inherit;
+    color: inherit;
 }

@@ -1,6 +1,7 @@
 package org.delcom.ifs25037springbootsmartcanteen.framework.view;
 
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasElement;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
@@ -8,6 +9,7 @@ import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.contextmenu.SubMenu;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
@@ -31,7 +33,7 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
     private final IUserRepository userRepository;
     private final VerticalLayout drawerContent = new VerticalLayout();
     private final HorizontalLayout userBar = new HorizontalLayout();
-    private final Span crumbLabel = new Span(TITLE_DASHBOARD);
+    private final H1 crumbLabel = new H1(TITLE_DASHBOARD);
 
     public MainLayout(IUserRepository userRepository) {
         this.userRepository = userRepository;
@@ -52,15 +54,26 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
 
         HorizontalLayout navbar = new HorizontalLayout(leftBar, userBar);
         navbar.addClassName("sc-navbar");
+        navbar.getElement().setAttribute("role", "banner");
         navbar.setWidthFull();
         navbar.setAlignItems(FlexComponent.Alignment.CENTER);
         navbar.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
         addToNavbar(navbar);
 
         drawerContent.addClassName("sc-drawer");
+        drawerContent.getElement().setAttribute("role", "navigation");
+        drawerContent.getElement().setAttribute("aria-label", "Menu utama");
         drawerContent.setPadding(false);
         drawerContent.setSpacing(false);
         addToDrawer(drawerContent);
+    }
+
+    @Override
+    public void showRouterLayoutContent(HasElement content) {
+        super.showRouterLayoutContent(content);
+        if (content != null) {
+            content.getElement().setAttribute("role", "main");
+        }
     }
 
     @Override

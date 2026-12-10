@@ -161,6 +161,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         Button refreshBtn = new Button(VaadinIcon.REFRESH.create(), e -> refreshData());
         refreshBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         refreshBtn.setTooltipText("Muat ulang data");
+        refreshBtn.setAriaLabel("Muat ulang data");
 
         Button aiPlanBtn = new Button("Prediksi AI", VaadinIcon.MAGIC.create(), e -> openAiPredictionDialog());
         aiPlanBtn.addThemeVariants(ButtonVariant.LUMO_CONTRAST);
@@ -188,6 +189,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         searchField.addValueChangeListener(e -> refreshData());
 
         categoryFilter.setPlaceholder("Kategori");
+        categoryFilter.setAriaLabel("Filter kategori");
         categoryFilter.setItems(FoodCategory.values());
         categoryFilter.setItemLabelGenerator(FoodCategory::label);
         categoryFilter.setClearButtonVisible(true);
@@ -195,12 +197,14 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         categoryFilter.addValueChangeListener(e -> refreshData());
 
         sessionFilter.setPlaceholder("Sesi Makan");
+        sessionFilter.setAriaLabel("Filter sesi makan");
         sessionFilter.setItems(MealSession.values());
         sessionFilter.setItemLabelGenerator(MealSession::label);
         sessionFilter.setClearButtonVisible(true);
         sessionFilter.setWidth("185px");
         sessionFilter.addValueChangeListener(e -> refreshData());
 
+        sortSelect.setAriaLabel("Urutkan catatan");
         sortSelect.setItems(SortOption.values());
         sortSelect.setItemLabelGenerator(SortOption::label);
         sortSelect.setValue(SortOption.NEWEST_FIRST);
@@ -353,10 +357,12 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
             Button editBtn = new Button(VaadinIcon.EDIT.create(), e -> openRecordDialog(r));
             editBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
             editBtn.setTooltipText("Edit Catatan");
+            editBtn.setAriaLabel("Edit catatan " + r.getMenuName());
 
             Button deleteBtn = new Button(VaadinIcon.TRASH.create(), e -> openDeleteConfirmDialog(r));
             deleteBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY);
             deleteBtn.setTooltipText("Hapus Catatan");
+            deleteBtn.setAriaLabel("Hapus catatan " + r.getMenuName());
 
             HorizontalLayout actions = new HorizontalLayout(editBtn, deleteBtn);
             actions.setSpacing(false);

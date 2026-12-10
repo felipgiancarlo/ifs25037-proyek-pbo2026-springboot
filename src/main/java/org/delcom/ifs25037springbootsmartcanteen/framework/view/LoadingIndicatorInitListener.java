@@ -18,6 +18,11 @@ public class LoadingIndicatorInitListener implements VaadinServiceInitListener {
             config.setFirstDelay(150);
             config.setSecondDelay(600);
             config.setThirdDelay(1500);
+            // Indikator koneksi bawaan Vaadin berada di luar landmark (aturan axe "region")
+            ui.getPage().executeJs(
+                    "const el = document.querySelector('vaadin-connection-indicator');"
+                    + "if (el) { el.setAttribute('role', 'region');"
+                    + "el.setAttribute('aria-label', 'Status koneksi'); }");
         });
     }
 }

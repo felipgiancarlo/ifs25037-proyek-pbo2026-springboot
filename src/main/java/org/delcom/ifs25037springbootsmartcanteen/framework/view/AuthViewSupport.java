@@ -5,6 +5,7 @@ import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
@@ -30,6 +31,7 @@ final class AuthViewSupport {
 
     static void stylePage(VerticalLayout page) {
         page.setSizeFull();
+        page.getElement().setAttribute("role", "main");
         page.setPadding(true);
         page.setAlignItems(FlexComponent.Alignment.CENTER);
         page.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
@@ -49,7 +51,7 @@ final class AuthViewSupport {
 
     static VerticalLayout createHeader(String subtitleText, String marginTop, String marginBottom) {
         Div logoIcon = BrandLogo.createIcon(34);
-        Span brandText = new Span("SmartCanteen");
+        H1 brandText = new H1("SmartCanteen");
         brandText.addClassName("sc-auth-brand-text");
 
         Div logoRow = new Div(logoIcon, brandText);
@@ -98,7 +100,7 @@ final class AuthViewSupport {
                 .set(CSS_MARGIN_TOP, "0.45rem");
         footer.add(prompt);
         RouterLink link = new RouterLink(linkText, target);
-        link.getStyle().set(CSS_COLOR, "#4F7DF3").set("text-decoration", "none").set("font-weight", "500");
+        link.getStyle().set(CSS_COLOR, "#2563EB").set("text-decoration", "none").set("font-weight", "500");
         footer.add(link);
         return footer;
     }
