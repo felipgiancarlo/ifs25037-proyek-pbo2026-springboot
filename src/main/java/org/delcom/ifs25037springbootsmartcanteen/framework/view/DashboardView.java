@@ -495,7 +495,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         };
     }
 
-    private String shortRiskLabel(WasteRiskLevel level) {
+    static String shortRiskLabel(WasteRiskLevel level) {
         return switch (level) {
             case AMAN -> "Aman";
             case WASPADA -> "Waspada";
