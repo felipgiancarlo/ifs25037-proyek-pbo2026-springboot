@@ -28,7 +28,6 @@ import org.delcom.ifs25037springbootsmartcanteen.usecase.UserUseCase;
 import org.delcom.ifs25037springbootsmartcanteen.usecase.WasteUseCase;
 
 import java.util.List;
-import java.util.Optional;
 
 @Route(value = "user-records", layout = MainLayout.class)
 @PageTitle("Detail Catatan Pengguna | SmartCanteen")
@@ -109,13 +108,7 @@ public class UserRecordsView extends VerticalLayout implements BeforeEnterObserv
 
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
-        Optional<User> currentOpt = AuthSession.currentUser(userRepository);
-        if (currentOpt.isEmpty()) {
-            event.forwardTo("login");
-            return;
-        }
-        if (!currentOpt.get().isAdmin()) {
-            event.forwardTo("");
+        if (!AuthSession.ensureAdmin(event, userRepository)) {
             return;
         }
 

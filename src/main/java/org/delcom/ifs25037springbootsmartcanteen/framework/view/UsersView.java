@@ -19,7 +19,6 @@ import org.delcom.ifs25037springbootsmartcanteen.usecase.UserUseCase;
 
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
-import java.util.Optional;
 
 @Route(value = "users", layout = MainLayout.class)
 @PageTitle("Daftar Pengelola Kantin | SmartCanteen")
@@ -76,13 +75,7 @@ public class UsersView extends VerticalLayout implements BeforeEnterObserver {
 
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
-        Optional<User> currentOpt = AuthSession.currentUser(userRepository);
-        if (currentOpt.isEmpty()) {
-            event.forwardTo("login");
-            return;
-        }
-        if (!currentOpt.get().isAdmin()) {
-            event.forwardTo("");
+        if (!AuthSession.ensureAdmin(event, userRepository)) {
             return;
         }
         grid.setItems(userUseCase.findAllUsers());

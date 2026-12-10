@@ -1,5 +1,6 @@
 package org.delcom.ifs25037springbootsmartcanteen.framework.auth;
 
+import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.server.VaadinRequest;
 import com.vaadin.flow.server.VaadinResponse;
 import com.vaadin.flow.server.VaadinService;
@@ -87,6 +88,23 @@ public final class AuthSession {
             boolean secureRequest = request != null && request.isSecure();
             response.addCookie(buildCookie("", 0, secureRequest));
         }
+    }
+
+    /**
+     * Memastikan pengguna sudah login dan berperan ADMIN. Jika tidak, navigasi dialihkan
+     * (ke login atau beranda) dan method mengembalikan false.
+     */
+    public static boolean ensureAdmin(BeforeEnterEvent event, IUserRepository userRepository) {
+        Optional<User> currentOpt = currentUser(userRepository);
+        if (currentOpt.isEmpty()) {
+            event.forwardTo("login");
+            return false;
+        }
+        if (!currentOpt.get().isAdmin()) {
+            event.forwardTo("");
+            return false;
+        }
+        return true;
     }
 
     public static Optional<User> currentUser(IUserRepository userRepository) {
