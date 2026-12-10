@@ -26,6 +26,14 @@ public class JdbcWasteRecordRepository implements IWasteRecordRepository {
             FROM waste_records
             """;
 
+    private static final String INSERT_SQL = """
+            INSERT INTO waste_records (
+                user_id, menu_name, category, meal_session, weather_condition,
+                recorded_date, prepared_portions, sold_portions, unit_cost_rp,
+                recommended_next_portions, notes, proof_image_path, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """;
+
     private static final RowMapper<WasteRecord> ROW_MAPPER = (rs, rowNum) -> new WasteRecord(
             rs.getInt("id"),
             rs.getInt("user_id"),
@@ -50,34 +58,28 @@ public class JdbcWasteRecordRepository implements IWasteRecordRepository {
     }
 
     @Override
-    public WasteRecord save(WasteRecord record) {
-        if (record.getId() == null) {
+    public WasteRecord save(WasteRecord wasteRecord) {
+        if (wasteRecord.getId() == null) {
             KeyHolder keyHolder = new GeneratedKeyHolder();
             jdbcTemplate.update(conn -> {
-                PreparedStatement ps = conn.prepareStatement("""
-                        INSERT INTO waste_records (
-                            user_id, menu_name, category, meal_session, weather_condition,
-                            recorded_date, prepared_portions, sold_portions, unit_cost_rp,
-                            recommended_next_portions, notes, proof_image_path, created_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """, new String[]{"id"});
-                ps.setInt(1, record.getUserId());
-                ps.setString(2, record.getMenuName());
-                ps.setString(3, record.getCategory().name());
-                ps.setString(4, record.getMealSession().name());
-                ps.setString(5, record.getWeatherCondition().name());
-                ps.setDate(6, Date.valueOf(record.getRecordedDate()));
-                ps.setInt(7, record.getPreparedPortions());
-                ps.setInt(8, record.getSoldPortions());
-                ps.setLong(9, record.getUnitCostRp());
-                ps.setInt(10, record.getRecommendedNextPortions());
-                ps.setString(11, record.getNotes());
-                ps.setString(12, record.getProofImagePath());
-                ps.setTimestamp(13, Timestamp.valueOf(record.getCreatedAt()));
+                PreparedStatement ps = conn.prepareStatement(INSERT_SQL, new String[]{"id"});
+                ps.setInt(1, wasteRecord.getUserId());
+                ps.setString(2, wasteRecord.getMenuName());
+                ps.setString(3, wasteRecord.getCategory().name());
+                ps.setString(4, wasteRecord.getMealSession().name());
+                ps.setString(5, wasteRecord.getWeatherCondition().name());
+                ps.setDate(6, Date.valueOf(wasteRecord.getRecordedDate()));
+                ps.setInt(7, wasteRecord.getPreparedPortions());
+                ps.setInt(8, wasteRecord.getSoldPortions());
+                ps.setLong(9, wasteRecord.getUnitCostRp());
+                ps.setInt(10, wasteRecord.getRecommendedNextPortions());
+                ps.setString(11, wasteRecord.getNotes());
+                ps.setString(12, wasteRecord.getProofImagePath());
+                ps.setTimestamp(13, Timestamp.valueOf(wasteRecord.getCreatedAt()));
                 return ps;
             }, keyHolder);
             int id = Objects.requireNonNull(keyHolder.getKey()).intValue();
-            return record.withId(id);
+            return wasteRecord.withId(id);
         }
 
         jdbcTemplate.update("""
@@ -87,20 +89,20 @@ public class JdbcWasteRecordRepository implements IWasteRecordRepository {
                     recommended_next_portions = ?, notes = ?, proof_image_path = ?
                 WHERE id = ?
                 """,
-                record.getMenuName(),
-                record.getCategory().name(),
-                record.getMealSession().name(),
-                record.getWeatherCondition().name(),
-                Date.valueOf(record.getRecordedDate()),
-                record.getPreparedPortions(),
-                record.getSoldPortions(),
-                record.getUnitCostRp(),
-                record.getRecommendedNextPortions(),
-                record.getNotes(),
-                record.getProofImagePath(),
-                record.getId()
+                wasteRecord.getMenuName(),
+                wasteRecord.getCategory().name(),
+                wasteRecord.getMealSession().name(),
+                wasteRecord.getWeatherCondition().name(),
+                Date.valueOf(wasteRecord.getRecordedDate()),
+                wasteRecord.getPreparedPortions(),
+                wasteRecord.getSoldPortions(),
+                wasteRecord.getUnitCostRp(),
+                wasteRecord.getRecommendedNextPortions(),
+                wasteRecord.getNotes(),
+                wasteRecord.getProofImagePath(),
+                wasteRecord.getId()
         );
-        return record;
+        return wasteRecord;
     }
 
     @Override

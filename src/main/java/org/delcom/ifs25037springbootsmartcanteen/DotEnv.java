@@ -4,43 +4,47 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 public final class DotEnv {
+
+    private static final String ENV_FILE_NAME = ".env";
 
     private DotEnv() {
     }
 
     public static void load() {
-        Path envFile = Path.of(".env");
+        load(Path.of(ENV_FILE_NAME));
+    }
+
+    static void load(Path envFile) {
         if (!Files.exists(envFile)) {
             return;
         }
         try {
-            List<String> lines = Files.readAllLines(envFile, StandardCharsets.UTF_8);
-            for (String line : lines) {
-                String trimmed = line.trim();
-                if (trimmed.isEmpty() || trimmed.startsWith("#")) {
-                    continue;
-                }
-                int eq = trimmed.indexOf('=');
-                if (eq <= 0) {
-                    continue;
-                }
-                String key = trimmed.substring(0, eq).trim();
-                String val = trimmed.substring(eq + 1).trim();
-                if ((val.startsWith("\"") && val.endsWith("\""))
-                        || (val.startsWith("'") && val.endsWith("'"))) {
-                    if (val.length() >= 2) {
-                        val = val.substring(1, val.length() - 1);
-                    }
-                }
-                if (System.getenv(key) == null && System.getProperty(key) == null) {
-                    System.setProperty(key, val);
-                }
+            for (String line : Files.readAllLines(envFile, StandardCharsets.UTF_8)) {
+                applyLine(line);
             }
         } catch (IOException ignored) {
             // Abaikan jika .env tidak dapat dibaca
         }
+    }
+
+    private static void applyLine(String line) {
+        String trimmed = line.trim();
+        int eq = trimmed.indexOf('=');
+        if (trimmed.startsWith("#") || eq <= 0) {
+            return;
+        }
+        String key = trimmed.substring(0, eq).trim();
+        if (System.getenv(key) == null && System.getProperty(key) == null) {
+            System.setProperty(key, unquote(trimmed.substring(eq + 1).trim()));
+        }
+    }
+
+    private static String unquote(String value) {
+        boolean quoted = value.length() >= 2
+                && ((value.startsWith("\"") && value.endsWith("\""))
+                || (value.startsWith("'") && value.endsWith("'")));
+        return quoted ? value.substring(1, value.length() - 1) : value;
     }
 }

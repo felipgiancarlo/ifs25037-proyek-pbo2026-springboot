@@ -8,6 +8,8 @@ import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.icon.VaadinIcon;
 
 public class ImagePreviewDialog extends Dialog {
+    private static final String CSS_CURSOR = "cursor";
+    private static final String CSS_TRANSFORM = "transform";
     private boolean zoomed = false;
 
     public ImagePreviewDialog(String title, String imageUrl) {
@@ -23,8 +25,8 @@ public class ImagePreviewDialog extends Dialog {
                 .set("max-height", "62vh")
                 .set("object-fit", "contain")
                 .set("transition", "transform 0.2s ease")
-                .set("cursor", "zoom-in")
-                .set("transform", "scale(1.0)");
+                .set(CSS_CURSOR, "zoom-in")
+                .set(CSS_TRANSFORM, "scale(1.0)");
 
         Div container = new Div(image);
         container.getStyle()
@@ -44,9 +46,9 @@ public class ImagePreviewDialog extends Dialog {
 
         Runnable applyZoom = () -> {
             if (zoomed) {
-                image.getStyle().set("transform", "scale(1.8)").set("cursor", "zoom-out");
+                image.getStyle().set(CSS_TRANSFORM, "scale(1.8)").set(CSS_CURSOR, "zoom-out");
             } else {
-                image.getStyle().set("transform", "scale(1.0)").set("cursor", "zoom-in");
+                image.getStyle().set(CSS_TRANSFORM, "scale(1.0)").set(CSS_CURSOR, "zoom-in");
             }
             zoomOutBtn.setEnabled(zoomed);
             zoomInBtn.setEnabled(!zoomed);

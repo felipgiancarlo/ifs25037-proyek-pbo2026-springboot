@@ -25,10 +25,13 @@ import org.delcom.ifs25037springbootsmartcanteen.framework.auth.AuthSession;
 import java.util.Optional;
 
 public class MainLayout extends AppLayout implements BeforeEnterObserver {
+    private static final String TITLE_DASHBOARD = "Dashboard & Catatan";
+    private static final String TITLE_PROFILE = "Profil Saya";
+
     private final IUserRepository userRepository;
     private final VerticalLayout drawerContent = new VerticalLayout();
     private final HorizontalLayout userBar = new HorizontalLayout();
-    private final Span crumbLabel = new Span("Dashboard & Catatan");
+    private final Span crumbLabel = new Span(TITLE_DASHBOARD);
 
     public MainLayout(IUserRepository userRepository) {
         this.userRepository = userRepository;
@@ -77,13 +80,13 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
         if (PredictionView.class.equals(target)) {
             crumbLabel.setText("Prediksi & Analisis AI");
         } else if (ProfileView.class.equals(target)) {
-            crumbLabel.setText("Profil Saya");
+            crumbLabel.setText(TITLE_PROFILE);
         } else if (UsersView.class.equals(target)) {
             crumbLabel.setText("Daftar Pengelola Kantin");
         } else if (UserRecordsView.class.equals(target)) {
             crumbLabel.setText("Tinjauan Catatan Stan");
         } else {
-            crumbLabel.setText("Dashboard & Catatan");
+            crumbLabel.setText(TITLE_DASHBOARD);
         }
     }
 
@@ -107,7 +110,7 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
         menuList.addClassName("sc-drawer-menu");
 
         menuList.add(navSection("UMUM"));
-        menuList.add(navLink("Dashboard & Catatan", VaadinIcon.HOME, DashboardView.class));
+        menuList.add(navLink(TITLE_DASHBOARD, VaadinIcon.HOME, DashboardView.class));
         menuList.add(navLink("Prediksi & Analisis AI", VaadinIcon.CHART_LINE, PredictionView.class));
 
         if (user.isAdmin()) {
@@ -116,7 +119,7 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
         }
 
         menuList.add(navSection("AKUN"));
-        menuList.add(navLink("Profil Saya", VaadinIcon.USER, ProfileView.class));
+        menuList.add(navLink(TITLE_PROFILE, VaadinIcon.USER, ProfileView.class));
 
         drawerContent.add(brandBox, menuList);
     }
@@ -165,7 +168,7 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver {
         MenuItem rootItem = menuBar.addItem(trigger);
 
         SubMenu subMenu = rootItem.getSubMenu();
-        subMenu.addItem("Profil Saya", e -> UI.getCurrent().navigate(ProfileView.class));
+        subMenu.addItem(TITLE_PROFILE, e -> UI.getCurrent().navigate(ProfileView.class));
         subMenu.addItem("Keluar", e -> {
             AuthSession.logout();
             UI.getCurrent().navigate(LoginView.class);

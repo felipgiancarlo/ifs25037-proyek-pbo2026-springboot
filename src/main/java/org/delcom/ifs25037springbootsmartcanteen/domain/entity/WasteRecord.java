@@ -20,6 +20,7 @@ public class WasteRecord {
     private final String proofImagePath;
     private final LocalDateTime createdAt;
 
+    @SuppressWarnings("java:S107") // entitas immutable: satu parameter per kolom tabel
     public WasteRecord(
             Integer id,
             Integer userId,

@@ -139,30 +139,28 @@ public final class SimpleJson {
                 return sb.toString();
             }
             if (c == '\\') {
-                if (pos >= src.length()) {
-                    throw new IllegalArgumentException("Escape sequence tidak lengkap");
-                }
-                char esc = src.charAt(pos++);
-                if (esc == 'n') {
-                    sb.append('\n');
-                } else if (esc == 'r') {
-                    sb.append('\r');
-                } else if (esc == 't') {
-                    sb.append('\t');
-                } else if (esc == 'b') {
-                    sb.append('\b');
-                } else if (esc == 'f') {
-                    sb.append('\f');
-                } else if (esc == 'u') {
-                    sb.append(readUnicodeEscape());
-                } else {
-                    sb.append(esc);
-                }
+                sb.append(readEscape());
             } else {
                 sb.append(c);
             }
         }
         throw new IllegalArgumentException("String JSON tidak ditutup");
+    }
+
+    private char readEscape() {
+        if (pos >= src.length()) {
+            throw new IllegalArgumentException("Escape sequence tidak lengkap");
+        }
+        char esc = src.charAt(pos++);
+        return switch (esc) {
+            case 'n' -> '\n';
+            case 'r' -> '\r';
+            case 't' -> '\t';
+            case 'b' -> '\b';
+            case 'f' -> '\f';
+            case 'u' -> readUnicodeEscape();
+            default -> esc;
+        };
     }
 
     private char readUnicodeEscape() {

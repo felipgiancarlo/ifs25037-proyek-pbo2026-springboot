@@ -121,38 +121,42 @@ public final class AuthSession {
 
     private static Integer resolveUserId() {
         VaadinSession vaadinSession = VaadinSession.getCurrent();
-        if (vaadinSession != null) {
-            Object val = vaadinSession.getAttribute(USER_ID_KEY);
-            if (val instanceof Integer id) {
-                return id;
-            }
+        if (vaadinSession != null && vaadinSession.getAttribute(USER_ID_KEY) instanceof Integer id) {
+            return id;
         }
         VaadinRequest request = VaadinService.getCurrentRequest();
-        if (request != null) {
-            WrappedSession wrapped = request.getWrappedSession(false);
-            if (wrapped != null) {
-                Object val = wrapped.getAttribute(USER_ID_KEY);
-                if (val instanceof Integer id) {
-                    if (vaadinSession != null) {
-                        vaadinSession.setAttribute(USER_ID_KEY, id);
-                    }
-                    return id;
-                }
-            }
-            String token = extractCookieValue(request, COOKIE_NAME);
-            if (token != null) {
-                TokenRecord record = REMEMBER_TOKENS.get(token);
-                if (record == null || record.isExpired(Instant.now())) {
-                    REMEMBER_TOKENS.remove(token);
-                    return null;
-                }
-                if (vaadinSession != null) {
-                    vaadinSession.setAttribute(USER_ID_KEY, record.userId());
-                }
-                return record.userId();
-            }
+        if (request == null) {
+            return null;
+        }
+        Integer resolved = userIdFromWrappedSession(request);
+        if (resolved == null) {
+            resolved = userIdFromRememberToken(request);
+        }
+        if (resolved != null && vaadinSession != null) {
+            vaadinSession.setAttribute(USER_ID_KEY, resolved);
+        }
+        return resolved;
+    }
+
+    private static Integer userIdFromWrappedSession(VaadinRequest request) {
+        WrappedSession wrapped = request.getWrappedSession(false);
+        if (wrapped != null && wrapped.getAttribute(USER_ID_KEY) instanceof Integer id) {
+            return id;
         }
         return null;
+    }
+
+    private static Integer userIdFromRememberToken(VaadinRequest request) {
+        String token = extractCookieValue(request, COOKIE_NAME);
+        if (token == null) {
+            return null;
+        }
+        TokenRecord tokenRecord = REMEMBER_TOKENS.get(token);
+        if (tokenRecord == null || tokenRecord.isExpired(Instant.now())) {
+            REMEMBER_TOKENS.remove(token);
+            return null;
+        }
+        return tokenRecord.userId();
     }
 
     private static Cookie buildCookie(String value, int maxAgeSeconds, boolean secure) {

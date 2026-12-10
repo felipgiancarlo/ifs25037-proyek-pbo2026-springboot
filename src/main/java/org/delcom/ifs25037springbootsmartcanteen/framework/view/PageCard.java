@@ -9,6 +9,8 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
 public final class PageCard {
+    private static final String CSS_FONT_SIZE = "font-size";
+    private static final String CSS_COLOR = "color";
 
     private PageCard() {
     }
@@ -23,15 +25,15 @@ public final class PageCard {
             H2 heading = new H2(title);
             heading.getStyle()
                     .set("margin", "0")
-                    .set("font-size", "1.12rem")
+                    .set(CSS_FONT_SIZE, "1.12rem")
                     .set("font-weight", "700")
-                    .set("color", "#0F172A");
+                    .set(CSS_COLOR, "#0F172A");
             Div header = new Div(heading);
             if (subtitle != null && !subtitle.isBlank()) {
                 Span sub = new Span(subtitle);
                 sub.getStyle()
-                        .set("color", "#64748B")
-                        .set("font-size", "0.84rem")
+                        .set(CSS_COLOR, "#64748B")
+                        .set(CSS_FONT_SIZE, "0.84rem")
                         .set("display", "block")
                         .set("margin-top", "0.15rem");
                 header.add(sub);
@@ -69,7 +71,7 @@ public final class PageCard {
         header.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
 
         Span title = new Span(titleText);
-        title.getStyle().set("font-weight", "600").set("font-size", "1.02rem").set("color", "#FFFFFF");
+        title.getStyle().set("font-weight", "600").set(CSS_FONT_SIZE, "1.02rem").set(CSS_COLOR, "#FFFFFF");
         header.add(title);
 
         if (badgeText != null && !badgeText.isBlank()) {

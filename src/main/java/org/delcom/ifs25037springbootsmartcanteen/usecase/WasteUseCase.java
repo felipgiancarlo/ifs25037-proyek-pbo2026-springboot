@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 public class WasteUseCase {
     private final IWasteRecordRepository wasteRecordRepository;
@@ -28,6 +29,7 @@ public class WasteUseCase {
         this.wasteRecordRepository = wasteRecordRepository;
     }
 
+    @SuppressWarnings("java:S107") // parameter memetakan 1:1 ke field formulir; API use case dipertahankan stabil
     public WasteRecord createRecord(
             Integer userId,
             String menuName,
@@ -41,12 +43,14 @@ public class WasteUseCase {
             String notes,
             String proofImagePath
     ) throws ValidationException {
-        validateRecordInput(userId, menuName, category, mealSession, weatherCondition, recordedDate, preparedPortions, soldPortions, unitCostRp);
+        validateIdentity(userId, menuName);
+        validateSelections(category, mealSession, weatherCondition, recordedDate);
+        validatePortions(preparedPortions, soldPortions, unitCostRp);
 
         String trimmedMenu = menuName.trim();
         int recommendedNext = calculateNextRecommendation(userId, trimmedMenu, mealSession, weatherCondition, soldPortions, null);
 
-        WasteRecord record = new WasteRecord(
+        WasteRecord newRecord = new WasteRecord(
                 null,
                 userId,
                 trimmedMenu,
@@ -62,9 +66,10 @@ public class WasteUseCase {
                 normalizeImagePath(proofImagePath),
                 LocalDateTime.now()
         );
-        return wasteRecordRepository.save(record);
+        return wasteRecordRepository.save(newRecord);
     }
 
+    @SuppressWarnings("java:S107") // parameter memetakan 1:1 ke field formulir; API use case dipertahankan stabil
     public WasteRecord updateRecord(
             Integer userId,
             Integer recordId,
@@ -80,7 +85,9 @@ public class WasteUseCase {
             String proofImagePath
     ) throws ValidationException, EntityNotFoundException {
         WasteRecord existing = getOwnedRecord(userId, recordId);
-        validateRecordInput(userId, menuName, category, mealSession, weatherCondition, recordedDate, preparedPortions, soldPortions, unitCostRp);
+        validateIdentity(userId, menuName);
+        validateSelections(category, mealSession, weatherCondition, recordedDate);
+        validatePortions(preparedPortions, soldPortions, unitCostRp);
 
         String trimmedMenu = menuName.trim();
         int recommendedNext = calculateNextRecommendation(userId, trimmedMenu, mealSession, weatherCondition, soldPortions, recordId);
@@ -111,12 +118,12 @@ public class WasteUseCase {
     }
 
     public WasteRecord getOwnedRecord(Integer userId, Integer recordId) throws EntityNotFoundException {
-        WasteRecord record = wasteRecordRepository.findById(recordId)
+        WasteRecord found = wasteRecordRepository.findById(recordId)
                 .orElseThrow(() -> new EntityNotFoundException("Catatan sisa makanan tidak ditemukan"));
-        if (!record.getUserId().equals(userId)) {
+        if (!found.getUserId().equals(userId)) {
             throw new EntityNotFoundException("Catatan sisa makanan tidak ditemukan");
         }
-        return record;
+        return found;
     }
 
     public List<WasteRecord> listRecords(
@@ -144,23 +151,22 @@ public class WasteUseCase {
             return new WasteSummary(0, 0, 0, 0, 0.0, 0L, 0, "-");
         }
 
-        int totalPrepared = 0;
+        int totalPrepared = records.stream().mapToInt(WasteRecord::getPreparedPortions).sum();
         int totalSold = 0;
         int totalLeftover = 0;
         long totalLoss = 0L;
         int highRiskCount = 0;
         Map<String, Integer> leftoverByMenu = new HashMap<>();
 
-        for (WasteRecord record : records) {
-            totalPrepared += record.getPreparedPortions();
-            totalSold += record.getSoldPortions();
-            int leftover = record.leftoverPortions();
+        for (WasteRecord wasteRecord : records) {
+            totalSold += wasteRecord.getSoldPortions();
+            int leftover = wasteRecord.leftoverPortions();
             totalLeftover += leftover;
-            totalLoss += record.estimatedLossRp();
-            if (record.riskLevel() == WasteRiskLevel.TINGGI) {
+            totalLoss += wasteRecord.estimatedLossRp();
+            if (wasteRecord.riskLevel() == WasteRiskLevel.TINGGI) {
                 highRiskCount++;
             }
-            leftoverByMenu.merge(record.getMenuName(), leftover, Integer::sum);
+            leftoverByMenu.merge(wasteRecord.getMenuName(), leftover, Integer::sum);
         }
 
         double avgWastePct = (totalLeftover * 100.0) / totalPrepared;
@@ -219,24 +225,14 @@ public class WasteUseCase {
         }
 
         int n = matching.size();
-        double weightedDemandSum = 0.0;
-        double totalWeight = 0.0;
-        int sumPrepared = 0;
-        int sumSold = 0;
-
-        for (int i = 0; i < n; i++) {
-            WasteRecord record = matching.get(i);
-            double recencyWeight = n - i;
-            double sessionMultiplier = record.getMealSession() == targetSession ? 1.5 : 1.0;
-            double weight = recencyWeight * sessionMultiplier;
-
-            double normalizedBaselineSold = record.getSoldPortions() / record.getWeatherCondition().demandMultiplier();
-            weightedDemandSum += weight * normalizedBaselineSold;
-            totalWeight += weight;
-
-            sumPrepared += record.getPreparedPortions();
-            sumSold += record.getSoldPortions();
-        }
+        double totalWeight = IntStream.range(0, n)
+                .mapToDouble(i -> forecastWeight(matching, i, targetSession))
+                .reduce(0.0, Double::sum);
+        double weightedDemandSum = IntStream.range(0, n)
+                .mapToDouble(i -> forecastWeight(matching, i, targetSession) * normalizedSold(matching.get(i)))
+                .reduce(0.0, Double::sum);
+        int sumPrepared = matching.stream().mapToInt(WasteRecord::getPreparedPortions).sum();
+        int sumSold = matching.stream().mapToInt(WasteRecord::getSoldPortions).sum();
 
         double baselineDemand = weightedDemandSum / totalWeight;
         double adjustedDemand = baselineDemand * targetWeather.demandMultiplier();
@@ -324,29 +320,40 @@ public class WasteUseCase {
         return Math.max(1, (int) Math.round(adjusted * 1.05));
     }
 
-    private void validateRecordInput(
-            Integer userId,
-            String menuName,
-            FoodCategory category,
-            MealSession mealSession,
-            WeatherCondition weatherCondition,
-            LocalDate recordedDate,
-            int preparedPortions,
-            int soldPortions,
-            long unitCostRp
-    ) throws ValidationException {
+    private static double forecastWeight(List<WasteRecord> matching, int index, MealSession targetSession) {
+        double recencyWeight = (double) matching.size() - index;
+        double sessionMultiplier = matching.get(index).getMealSession() == targetSession ? 1.5 : 1.0;
+        return recencyWeight * sessionMultiplier;
+    }
+
+    private static double normalizedSold(WasteRecord wasteRecord) {
+        return wasteRecord.getSoldPortions() / wasteRecord.getWeatherCondition().demandMultiplier();
+    }
+
+    private void validateIdentity(Integer userId, String menuName) throws ValidationException {
         if (userId == null) {
             throw new ValidationException("User ID wajib diisi");
         }
         if (menuName == null || menuName.isBlank()) {
             throw new ValidationException("Nama menu wajib diisi");
         }
+    }
+
+    private void validateSelections(
+            FoodCategory category,
+            MealSession mealSession,
+            WeatherCondition weatherCondition,
+            LocalDate recordedDate
+    ) throws ValidationException {
         if (category == null || mealSession == null || weatherCondition == null) {
             throw new ValidationException("Kategori, sesi makan, dan kondisi cuaca wajib dipilih");
         }
         if (recordedDate == null) {
             throw new ValidationException("Tanggal pencatatan wajib diisi");
         }
+    }
+
+    private void validatePortions(int preparedPortions, int soldPortions, long unitCostRp) throws ValidationException {
         if (preparedPortions <= 0) {
             throw new ValidationException("Jumlah porsi dimasak harus lebih dari 0");
         }

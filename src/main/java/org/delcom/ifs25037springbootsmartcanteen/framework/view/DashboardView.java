@@ -63,6 +63,15 @@ import java.util.concurrent.atomic.AtomicReference;
 @Route(value = "", layout = MainLayout.class)
 @PageTitle("Dashboard & Catatan Sisa Makanan | SmartCanteen")
 public class DashboardView extends VerticalLayout implements BeforeEnterObserver {
+    private static final String CSS_FONT_SIZE = "font-size";
+    private static final String CSS_FONT_WEIGHT = "font-weight";
+    private static final String CSS_COLOR = "color";
+    private static final String CSS_FLEX_WRAP = "flex-wrap";
+    private static final String COLOR_SLATE_900 = "#0F172A";
+    private static final String COLOR_SLATE_500 = "#64748B";
+    private static final String CLASS_CHIP_ACTIVE = "sc-chip-active";
+    private static final String PORSI_SUFFIX = " porsi";
+
     private final IUserRepository userRepository;
     private final WasteUseCase wasteUseCase;
     private final WasteAiUseCase wasteAiUseCase;
@@ -70,7 +79,6 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
     private final FileStorage fileStorage;
 
     private User currentUser;
-    private List<WasteRecord> currentDisplayed = List.of();
     private WasteRiskFilter selectedRiskFilter = WasteRiskFilter.ALL;
 
     private final Div kpiContainer = new Div();
@@ -137,14 +145,14 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         H2 title = new H2("Catatan Sisa Makanan");
         title.getStyle()
                 .set("margin", "0")
-                .set("font-size", "1.12rem")
-                .set("font-weight", "700")
-                .set("color", "#0F172A");
+                .set(CSS_FONT_SIZE, "1.12rem")
+                .set(CSS_FONT_WEIGHT, "700")
+                .set(CSS_COLOR, COLOR_SLATE_900);
 
         countPill.addClassName("sc-badge");
         countPill.getStyle()
                 .set("background", "#F1F5F9")
-                .set("color", "#475569");
+                .set(CSS_COLOR, "#475569");
 
         HorizontalLayout titleRow = new HorizontalLayout(title, countPill);
         titleRow.setAlignItems(FlexComponent.Alignment.CENTER);
@@ -162,13 +170,13 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
 
         HorizontalLayout actions = new HorizontalLayout(refreshBtn, aiPlanBtn, addBtn);
         actions.setAlignItems(FlexComponent.Alignment.CENTER);
-        actions.getStyle().set("flex-wrap", "wrap").set("gap", "0.45rem");
+        actions.getStyle().set(CSS_FLEX_WRAP, "wrap").set("gap", "0.45rem");
 
         HorizontalLayout headerBar = new HorizontalLayout(titleRow, actions);
         headerBar.setWidthFull();
         headerBar.setAlignItems(FlexComponent.Alignment.CENTER);
         headerBar.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
-        headerBar.getStyle().set("flex-wrap", "wrap").set("gap", "0.5rem");
+        headerBar.getStyle().set(CSS_FLEX_WRAP, "wrap").set("gap", "0.5rem");
         return headerBar;
     }
 
@@ -213,7 +221,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
             Span chip = new Span(filter.label());
             chip.addClassName("sc-chip");
             if (filter == selectedRiskFilter) {
-                chip.addClassName("sc-chip-active");
+                chip.addClassName(CLASS_CHIP_ACTIVE);
             }
             chip.addClickListener(e -> {
                 selectedRiskFilter = filter;
@@ -229,9 +237,9 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
     private void syncRiskChips() {
         for (Map.Entry<WasteRiskFilter, Span> entry : riskChips.entrySet()) {
             if (entry.getKey() == selectedRiskFilter) {
-                entry.getValue().addClassName("sc-chip-active");
+                entry.getValue().addClassName(CLASS_CHIP_ACTIVE);
             } else {
-                entry.getValue().removeClassName("sc-chip-active");
+                entry.getValue().removeClassName(CLASS_CHIP_ACTIVE);
             }
         }
     }
@@ -240,7 +248,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         HorizontalLayout filterBar = new HorizontalLayout(searchField, categoryFilter, sessionFilter, sortSelect, resetFiltersBtn);
         filterBar.setWidthFull();
         filterBar.setAlignItems(FlexComponent.Alignment.CENTER);
-        filterBar.getStyle().set("flex-wrap", "wrap").set("gap", "0.5rem");
+        filterBar.getStyle().set(CSS_FLEX_WRAP, "wrap").set("gap", "0.5rem");
         filterBar.setFlexGrow(1, searchField);
         return filterBar;
     }
@@ -262,17 +270,17 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
             col.getStyle().set("gap", "0.15rem");
 
             Span name = new Span(r.getMenuName());
-            name.getStyle().set("font-weight", "600").set("color", "#0F172A");
+            name.getStyle().set(CSS_FONT_WEIGHT, "600").set(CSS_COLOR, COLOR_SLATE_900);
 
             Span meta = new Span(r.getCategory().label() + " • " + r.getMealSession().label() + " • " + r.getWeatherCondition().label());
-            meta.getStyle().set("font-size", "0.76rem").set("color", "#64748B");
+            meta.getStyle().set(CSS_FONT_SIZE, "0.76rem").set(CSS_COLOR, COLOR_SLATE_500);
             col.add(name, meta);
 
             if (r.getNotes() != null && !r.getNotes().isBlank()) {
                 Span note = new Span(r.getNotes());
                 note.getStyle()
-                        .set("font-size", "0.75rem")
-                        .set("color", "#475569")
+                        .set(CSS_FONT_SIZE, "0.75rem")
+                        .set(CSS_COLOR, "#475569")
                         .set("font-style", "italic");
                 col.add(note);
             }
@@ -283,8 +291,8 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
             Div wrap = new Div();
             wrap.addClassName("sc-portion-wrap");
 
-            Span numbers = new Span(r.getSoldPortions() + " / " + r.getPreparedPortions() + " porsi");
-            numbers.getStyle().set("font-weight", "600").set("font-size", "0.83rem").set("color", "#0F172A");
+            Span numbers = new Span(r.getSoldPortions() + " / " + r.getPreparedPortions() + PORSI_SUFFIX);
+            numbers.getStyle().set(CSS_FONT_WEIGHT, "600").set(CSS_FONT_SIZE, "0.83rem").set(CSS_COLOR, COLOR_SLATE_900);
 
             double soldRatio = r.getPreparedPortions() <= 0
                     ? 0.0
@@ -299,8 +307,8 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
                     .set("background-color", riskBarColor(r.riskLevel()));
             track.add(fill);
 
-            Span sub = new Span("Sisa " + r.leftoverPortions() + " porsi");
-            sub.getStyle().set("font-size", "0.74rem").set("color", "#64748B");
+            Span sub = new Span("Sisa " + r.leftoverPortions() + PORSI_SUFFIX);
+            sub.getStyle().set(CSS_FONT_SIZE, "0.74rem").set(CSS_COLOR, COLOR_SLATE_500);
 
             wrap.add(numbers, track, sub);
             return wrap;
@@ -332,7 +340,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         grid.addComponentColumn(r -> {
             if (r.getProofImagePath() == null || r.getProofImagePath().isBlank()) {
                 Span empty = new Span("—");
-                empty.getStyle().set("color", "#CBD5E1");
+                empty.getStyle().set(CSS_COLOR, "#CBD5E1");
                 return empty;
             }
             Image thumb = new Image(r.getProofImagePath(), "Bukti " + r.getMenuName());
@@ -368,12 +376,12 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         Span title = new Span(hasActiveFilters
                 ? "Tidak ada catatan yang cocok dengan filter"
                 : "Belum ada catatan sisa makanan");
-        title.getStyle().set("font-weight", "600").set("font-size", "1rem").set("color", "#0F172A");
+        title.getStyle().set(CSS_FONT_WEIGHT, "600").set(CSS_FONT_SIZE, "1rem").set(CSS_COLOR, COLOR_SLATE_900);
 
         Span desc = new Span(hasActiveFilters
                 ? "Coba ubah kata kunci pencarian atau reset filter untuk melihat semua catatan."
                 : "Mulai catat porsi harian atau gunakan AI Delcom untuk merencanakan porsi menu besok.");
-        desc.getStyle().set("font-size", "0.85rem").set("color", "#64748B");
+        desc.getStyle().set(CSS_FONT_SIZE, "0.85rem").set(CSS_COLOR, COLOR_SLATE_500);
 
         HorizontalLayout btns = new HorizontalLayout();
         btns.setSpacing(true);
@@ -412,7 +420,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         if (currentUser == null) {
             return;
         }
-        currentDisplayed = wasteUseCase.listRecords(
+        List<WasteRecord> displayed = wasteUseCase.listRecords(
                 currentUser.getId(),
                 searchField.getValue(),
                 categoryFilter.getValue(),
@@ -422,18 +430,18 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         );
         boolean activeFilters = hasActiveFilters();
         resetFiltersBtn.setVisible(activeFilters);
-        countPill.setText(currentDisplayed.size() + " catatan");
+        countPill.setText(displayed.size() + " catatan");
 
-        boolean empty = currentDisplayed.isEmpty();
+        boolean empty = displayed.isEmpty();
         grid.setVisible(!empty);
         emptyState.setVisible(empty);
         if (empty) {
             renderEmptyState(activeFilters);
         } else {
-            grid.setItems(currentDisplayed);
+            grid.setItems(displayed);
         }
 
-        refreshKpiCards(currentDisplayed);
+        refreshKpiCards(displayed);
     }
 
     private void refreshKpiCards(List<WasteRecord> records) {
@@ -463,7 +471,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
                 PageCard.kpiCard(
                         "Produksi & Penjualan",
                         presenter.formatPortions(summary.totalPreparedPortions()),
-                        "Terjual " + summary.totalSoldPortions() + " • Sisa " + summary.totalLeftoverPortions() + " porsi"
+                        "Terjual " + summary.totalSoldPortions() + " • Sisa " + summary.totalLeftoverPortions() + PORSI_SUFFIX
                 ),
                 PageCard.kpiCard(
                         "Rata-rata Food Waste",
@@ -504,123 +512,20 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
                 isEdit ? "ID #" + existing.getId() : "Baru"
         ));
 
-        TextField menuField = new TextField("Nama Menu");
-        menuField.setWidthFull();
-        menuField.setPlaceholder("Contoh: Nasi Ayam Geprek");
-
-        ComboBox<FoodCategory> categoryField = new ComboBox<>("Kategori Menu", FoodCategory.values());
-        categoryField.setItemLabelGenerator(FoodCategory::label);
-        categoryField.setWidthFull();
-
-        ComboBox<MealSession> sessionField = new ComboBox<>("Sesi Makan", MealSession.values());
-        sessionField.setItemLabelGenerator(MealSession::label);
-        sessionField.setWidthFull();
-
-        ComboBox<WeatherCondition> weatherField = new ComboBox<>("Cuaca / Kondisi Kampus", WeatherCondition.values());
-        weatherField.setItemLabelGenerator(WeatherCondition::label);
-        weatherField.setWidthFull();
-
-        DatePicker dateField = new DatePicker("Tanggal Pencatatan");
-        dateField.setWidthFull();
-
-        IntegerField preparedField = new IntegerField("Porsi Dimasak");
-        preparedField.setMin(1);
-        preparedField.setWidthFull();
-        preparedField.setValueChangeMode(ValueChangeMode.EAGER);
-
-        IntegerField soldField = new IntegerField("Porsi Terjual");
-        soldField.setMin(0);
-        soldField.setWidthFull();
-        soldField.setValueChangeMode(ValueChangeMode.EAGER);
-
-        NumberField costField = new NumberField("HPP / Modal per Porsi (Rp)");
-        costField.setMin(0);
-        costField.setWidthFull();
-        costField.setValueChangeMode(ValueChangeMode.EAGER);
-
-        Div liveCalcBox = new Div();
-        liveCalcBox.addClassName("sc-live-calc");
-
-        Runnable updateLiveCalc = () -> {
-            int p = preparedField.getValue() == null ? 0 : preparedField.getValue();
-            int s = soldField.getValue() == null ? 0 : soldField.getValue();
-            long c = costField.getValue() == null ? 0L : Math.round(costField.getValue());
-            if (p <= 0 || s < 0 || s > p || c < 0) {
-                liveCalcBox.setText("Isi jumlah porsi masak (>= 1), terjual (<= masak), dan HPP untuk melihat kalkulasi sisa otomatis.");
-                return;
-            }
-            int sisa = p - s;
-            double pct = (sisa * 100.0) / p;
-            long rugi = sisa * c;
-            WasteRiskLevel level = WasteRiskLevel.fromPercentage(pct);
-            liveCalcBox.setText("Kalkulasi langsung: Sisa " + sisa + " porsi ("
-                    + presenter.formatPercent(pct) + " • " + shortRiskLabel(level)
-                    + ") • Estimasi rugi " + presenter.formatRupiah(rugi));
-        };
-
-        preparedField.addValueChangeListener(e -> updateLiveCalc.run());
-        soldField.addValueChangeListener(e -> updateLiveCalc.run());
-        costField.addValueChangeListener(e -> updateLiveCalc.run());
-
-        TextArea notesField = new TextArea("Catatan / Penyebab Sisa");
-        notesField.setWidthFull();
-        notesField.setPlaceholder("Mis. hujan menjelang jam istirahat siang");
+        RecordFields fields = new RecordFields();
+        fields.fill(existing);
 
         AtomicReference<String> uploadedNameRef = new AtomicReference<>();
         AtomicReference<byte[]> uploadedBytesRef = new AtomicReference<>();
-        Span uploadStatus = new Span(isEdit && existing.getProofImagePath() != null
-                ? "Bukti tersimpan saat ini ada (unggah baru untuk mengganti)"
-                : "Bukti foto sisa makanan opsional (.jpg / .png)");
-        uploadStatus.getStyle().set("font-size", "0.8rem").set("color", "#64748B");
-
-        Upload upload = new Upload(UploadHandler.inMemory((metadata, data) -> {
-            uploadedNameRef.set(metadata.fileName());
-            uploadedBytesRef.set(data);
-            UI ui = dialog.getUI().orElse(null);
-            if (ui != null) {
-                ui.access(() -> uploadStatus.setText("File siap diunggah: " + metadata.fileName()));
-            }
-        }));
-        upload.setAcceptedFileTypes("image/png", "image/jpeg", "image/webp");
-        upload.setMaxFiles(1);
-        upload.setMaxFileSize(5 * 1024 * 1024);
-        upload.setWidthFull();
-
-        if (isEdit) {
-            menuField.setValue(existing.getMenuName());
-            categoryField.setValue(existing.getCategory());
-            sessionField.setValue(existing.getMealSession());
-            weatherField.setValue(existing.getWeatherCondition());
-            dateField.setValue(existing.getRecordedDate());
-            preparedField.setValue(existing.getPreparedPortions());
-            soldField.setValue(existing.getSoldPortions());
-            costField.setValue((double) existing.getUnitCostRp());
-            notesField.setValue(existing.getNotes() == null ? "" : existing.getNotes());
-        } else {
-            categoryField.setValue(FoodCategory.MAKANAN_BERAT);
-            sessionField.setValue(MealSession.MAKAN_SIANG);
-            weatherField.setValue(WeatherCondition.NORMAL);
-            dateField.setValue(LocalDate.now());
-            preparedField.setValue(40);
-            soldField.setValue(35);
-            costField.setValue(10000.0);
-        }
-        updateLiveCalc.run();
+        Span uploadStatus = new Span(proofStatusText(existing));
+        uploadStatus.getStyle().set(CSS_FONT_SIZE, "0.8rem").set(CSS_COLOR, COLOR_SLATE_500);
+        Upload upload = buildProofUpload(dialog, uploadStatus, uploadedNameRef, uploadedBytesRef);
 
         ProgressBar progressBar = new ProgressBar();
         progressBar.setIndeterminate(true);
         progressBar.setVisible(false);
 
-        HorizontalLayout row1 = new HorizontalLayout(categoryField, sessionField);
-        row1.setWidthFull();
-        HorizontalLayout row2 = new HorizontalLayout(weatherField, dateField);
-        row2.setWidthFull();
-        HorizontalLayout row3 = new HorizontalLayout(preparedField, soldField, costField);
-        row3.setWidthFull();
-
-        VerticalLayout formLayout = new VerticalLayout(menuField, row1, row2, row3, liveCalcBox, notesField, upload, uploadStatus, progressBar);
-        formLayout.setPadding(false);
-        formLayout.setSpacing(true);
+        VerticalLayout formLayout = fields.layout(upload, uploadStatus, progressBar);
 
         Button cancelBtn = new Button("Batal", e -> dialog.close());
         Button saveBtn = new Button(isEdit ? "Simpan Perubahan" : "Simpan Catatan");
@@ -629,34 +534,10 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
             progressBar.setVisible(true);
             saveBtn.setEnabled(false);
             try {
-                String proofPath = null;
-                if (uploadedBytesRef.get() != null) {
-                    proofPath = fileStorage.save("waste-proof", uploadedNameRef.get(), uploadedBytesRef.get());
-                }
-                int prepared = preparedField.getValue() == null ? 0 : preparedField.getValue();
-                int sold = soldField.getValue() == null ? -1 : soldField.getValue();
-                long unitCost = costField.getValue() == null ? -1L : Math.round(costField.getValue());
-
-                if (isEdit) {
-                    wasteUseCase.updateRecord(
-                            currentUser.getId(), existing.getId(), menuField.getValue(),
-                            categoryField.getValue(), sessionField.getValue(), weatherField.getValue(),
-                            dateField.getValue(), prepared, sold, unitCost, notesField.getValue(), proofPath
-                    );
-                    if (proofPath != null) {
-                        fileStorage.deleteIfExists(existing.getProofImagePath());
-                    }
-                    Notification.show("Catatan berhasil diperbarui", 2500, Notification.Position.TOP_END)
-                            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                } else {
-                    wasteUseCase.createRecord(
-                            currentUser.getId(), menuField.getValue(),
-                            categoryField.getValue(), sessionField.getValue(), weatherField.getValue(),
-                            dateField.getValue(), prepared, sold, unitCost, notesField.getValue(), proofPath
-                    );
-                    Notification.show("Catatan sisa makanan ditambahkan", 2500, Notification.Position.TOP_END)
-                            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                }
+                String proofPath = uploadedBytesRef.get() == null
+                        ? null
+                        : fileStorage.save("waste-proof", uploadedNameRef.get(), uploadedBytesRef.get());
+                persistRecord(fields, existing, proofPath);
                 dialog.close();
                 refreshData();
             } catch (DomainException ex) {
@@ -672,19 +553,73 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         dialog.open();
     }
 
-    private void openQuickForecastDialog(WasteRecord record) {
+    private static String proofStatusText(WasteRecord existing) {
+        return existing != null && existing.getProofImagePath() != null
+                ? "Bukti tersimpan saat ini ada (unggah baru untuk mengganti)"
+                : "Bukti foto sisa makanan opsional (.jpg / .png)";
+    }
+
+    private Upload buildProofUpload(
+            Dialog dialog,
+            Span uploadStatus,
+            AtomicReference<String> nameRef,
+            AtomicReference<byte[]> bytesRef
+    ) {
+        Upload upload = new Upload(UploadHandler.inMemory((metadata, data) -> {
+            nameRef.set(metadata.fileName());
+            bytesRef.set(data);
+            UI ui = dialog.getUI().orElse(null);
+            if (ui != null) {
+                ui.access(() -> uploadStatus.setText("File siap diunggah: " + metadata.fileName()));
+            }
+        }));
+        upload.setAcceptedFileTypes("image/png", "image/jpeg", "image/webp");
+        upload.setMaxFiles(1);
+        upload.setMaxFileSize(5 * 1024 * 1024);
+        upload.setWidthFull();
+        return upload;
+    }
+
+    private void persistRecord(RecordFields fields, WasteRecord existing, String proofPath) throws DomainException {
+        int prepared = fields.preparedValue(0);
+        int sold = fields.soldValue(-1);
+        long unitCost = fields.unitCostValue(-1L);
+
+        if (existing != null) {
+            wasteUseCase.updateRecord(
+                    currentUser.getId(), existing.getId(), fields.menu.getValue(),
+                    fields.category.getValue(), fields.session.getValue(), fields.weather.getValue(),
+                    fields.date.getValue(), prepared, sold, unitCost, fields.notes.getValue(), proofPath
+            );
+            if (proofPath != null) {
+                fileStorage.deleteIfExists(existing.getProofImagePath());
+            }
+            Notification.show("Catatan berhasil diperbarui", 2500, Notification.Position.TOP_END)
+                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        } else {
+            wasteUseCase.createRecord(
+                    currentUser.getId(), fields.menu.getValue(),
+                    fields.category.getValue(), fields.session.getValue(), fields.weather.getValue(),
+                    fields.date.getValue(), prepared, sold, unitCost, fields.notes.getValue(), proofPath
+            );
+            Notification.show("Catatan sisa makanan ditambahkan", 2500, Notification.Position.TOP_END)
+                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        }
+    }
+
+    private void openQuickForecastDialog(WasteRecord wasteRecord) {
         Dialog dialog = new Dialog();
         dialog.setWidth("min(520px, 94vw)");
-        dialog.getHeader().add(PageCard.dialogHeader("Prediksi Porsi Besok", record.getMenuName()));
+        dialog.getHeader().add(PageCard.dialogHeader("Prediksi Porsi Besok", wasteRecord.getMenuName()));
 
         ComboBox<MealSession> sessionField = new ComboBox<>("Sesi Target Besok", MealSession.values());
         sessionField.setItemLabelGenerator(MealSession::label);
-        sessionField.setValue(record.getMealSession());
+        sessionField.setValue(wasteRecord.getMealSession());
         sessionField.setWidthFull();
 
         ComboBox<WeatherCondition> weatherField = new ComboBox<>("Perkiraan Cuaca Besok", WeatherCondition.values());
         weatherField.setItemLabelGenerator(WeatherCondition::label);
-        weatherField.setValue(record.getWeatherCondition());
+        weatherField.setValue(wasteRecord.getWeatherCondition());
         weatherField.setWidthFull();
 
         Div resultBox = new Div();
@@ -695,7 +630,7 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
             try {
                 PortionForecast forecast = wasteUseCase.forecastNextPrep(
                         currentUser.getId(),
-                        record.getMenuName(),
+                        wasteRecord.getMenuName(),
                         sessionField.getValue(),
                         weatherField.getValue()
                 );
@@ -832,20 +767,20 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
         dialog.open();
     }
 
-    private void openDeleteConfirmDialog(WasteRecord record) {
+    private void openDeleteConfirmDialog(WasteRecord wasteRecord) {
         Dialog dialog = new Dialog();
         dialog.setWidth("min(420px, 92vw)");
-        dialog.getHeader().add(PageCard.dialogHeader("Konfirmasi Hapus", "ID #" + record.getId()));
+        dialog.getHeader().add(PageCard.dialogHeader("Konfirmasi Hapus", "ID #" + wasteRecord.getId()));
 
-        Span msg = new Span("Yakin ingin menghapus catatan sisa makanan \"" + record.getMenuName()
-                + "\" pada tanggal " + presenter.formatDate(record.getRecordedDate()) + "?");
+        Span msg = new Span("Yakin ingin menghapus catatan sisa makanan \"" + wasteRecord.getMenuName()
+                + "\" pada tanggal " + presenter.formatDate(wasteRecord.getRecordedDate()) + "?");
         dialog.add(msg);
 
         Button cancelBtn = new Button("Batal", e -> dialog.close());
         Button deleteBtn = new Button("Hapus", e -> {
             try {
-                wasteUseCase.deleteRecord(currentUser.getId(), record.getId());
-                fileStorage.deleteIfExists(record.getProofImagePath());
+                wasteUseCase.deleteRecord(currentUser.getId(), wasteRecord.getId());
+                fileStorage.deleteIfExists(wasteRecord.getProofImagePath());
                 Notification.show("Catatan berhasil dihapus", 2500, Notification.Position.TOP_END)
                         .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
                 dialog.close();
@@ -859,5 +794,120 @@ public class DashboardView extends VerticalLayout implements BeforeEnterObserver
 
         dialog.getFooter().add(cancelBtn, deleteBtn);
         dialog.open();
+    }
+
+    /** Kumpulan field formulir catatan sisa makanan beserta kalkulasi langsungnya. */
+    private final class RecordFields {
+        private final TextField menu = new TextField("Nama Menu");
+        private final ComboBox<FoodCategory> category = new ComboBox<>("Kategori Menu", FoodCategory.values());
+        private final ComboBox<MealSession> session = new ComboBox<>("Sesi Makan", MealSession.values());
+        private final ComboBox<WeatherCondition> weather =
+                new ComboBox<>("Cuaca / Kondisi Kampus", WeatherCondition.values());
+        private final DatePicker date = new DatePicker("Tanggal Pencatatan");
+        private final IntegerField prepared = new IntegerField("Porsi Dimasak");
+        private final IntegerField sold = new IntegerField("Porsi Terjual");
+        private final NumberField cost = new NumberField("HPP / Modal per Porsi (Rp)");
+        private final TextArea notes = new TextArea("Catatan / Penyebab Sisa");
+        private final Div liveCalc = new Div();
+
+        RecordFields() {
+            menu.setWidthFull();
+            menu.setPlaceholder("Contoh: Nasi Ayam Geprek");
+
+            category.setItemLabelGenerator(FoodCategory::label);
+            category.setWidthFull();
+            session.setItemLabelGenerator(MealSession::label);
+            session.setWidthFull();
+            weather.setItemLabelGenerator(WeatherCondition::label);
+            weather.setWidthFull();
+            date.setWidthFull();
+
+            prepared.setMin(1);
+            prepared.setWidthFull();
+            prepared.setValueChangeMode(ValueChangeMode.EAGER);
+
+            sold.setMin(0);
+            sold.setWidthFull();
+            sold.setValueChangeMode(ValueChangeMode.EAGER);
+
+            cost.setMin(0);
+            cost.setWidthFull();
+            cost.setValueChangeMode(ValueChangeMode.EAGER);
+
+            liveCalc.addClassName("sc-live-calc");
+
+            prepared.addValueChangeListener(e -> updateLiveCalc());
+            sold.addValueChangeListener(e -> updateLiveCalc());
+            cost.addValueChangeListener(e -> updateLiveCalc());
+
+            notes.setWidthFull();
+            notes.setPlaceholder("Mis. hujan menjelang jam istirahat siang");
+        }
+
+        int preparedValue(int fallback) {
+            return prepared.getValue() == null ? fallback : prepared.getValue();
+        }
+
+        int soldValue(int fallback) {
+            return sold.getValue() == null ? fallback : sold.getValue();
+        }
+
+        long unitCostValue(long fallback) {
+            return cost.getValue() == null ? fallback : Math.round(cost.getValue());
+        }
+
+        void fill(WasteRecord existing) {
+            if (existing != null) {
+                menu.setValue(existing.getMenuName());
+                category.setValue(existing.getCategory());
+                session.setValue(existing.getMealSession());
+                weather.setValue(existing.getWeatherCondition());
+                date.setValue(existing.getRecordedDate());
+                prepared.setValue(existing.getPreparedPortions());
+                sold.setValue(existing.getSoldPortions());
+                cost.setValue((double) existing.getUnitCostRp());
+                notes.setValue(existing.getNotes() == null ? "" : existing.getNotes());
+            } else {
+                category.setValue(FoodCategory.MAKANAN_BERAT);
+                session.setValue(MealSession.MAKAN_SIANG);
+                weather.setValue(WeatherCondition.NORMAL);
+                date.setValue(LocalDate.now());
+                prepared.setValue(40);
+                sold.setValue(35);
+                cost.setValue(10000.0);
+            }
+            updateLiveCalc();
+        }
+
+        void updateLiveCalc() {
+            int p = preparedValue(0);
+            int s = soldValue(0);
+            long c = unitCostValue(0L);
+            if (p <= 0 || s < 0 || s > p || c < 0) {
+                liveCalc.setText("Isi jumlah porsi masak (>= 1), terjual (<= masak), dan HPP untuk melihat kalkulasi sisa otomatis.");
+                return;
+            }
+            int sisa = p - s;
+            double pct = (sisa * 100.0) / p;
+            long rugi = sisa * c;
+            WasteRiskLevel level = WasteRiskLevel.fromPercentage(pct);
+            liveCalc.setText("Kalkulasi langsung: Sisa " + sisa + " porsi ("
+                    + presenter.formatPercent(pct) + " • " + shortRiskLabel(level)
+                    + ") • Estimasi rugi " + presenter.formatRupiah(rugi));
+        }
+
+        VerticalLayout layout(Upload upload, Span uploadStatus, ProgressBar progressBar) {
+            HorizontalLayout row1 = new HorizontalLayout(category, session);
+            row1.setWidthFull();
+            HorizontalLayout row2 = new HorizontalLayout(weather, date);
+            row2.setWidthFull();
+            HorizontalLayout row3 = new HorizontalLayout(prepared, sold, cost);
+            row3.setWidthFull();
+
+            VerticalLayout formLayout = new VerticalLayout(menu, row1, row2, row3, liveCalc, notes, upload, uploadStatus, progressBar);
+            formLayout.setPadding(false);
+            formLayout.setSpacing(true);
+            return formLayout;
+        }
     }
 }

@@ -19,7 +19,7 @@ public class WasteRecordRepository extends InMemoryRepository<WasteRecord> imple
     @Override
     public synchronized List<WasteRecord> findByUserId(Integer userId) {
         return storage.values().stream()
-                .filter(record -> record.getUserId().equals(userId))
+                .filter(wasteRecord -> wasteRecord.getUserId().equals(userId))
                 .toList();
     }
 }

@@ -27,6 +27,9 @@ import org.delcom.ifs25037springbootsmartcanteen.usecase.AuthUseCase;
 @Route("login")
 @PageTitle("Masuk | SmartCanteen")
 public class LoginView extends VerticalLayout implements BeforeEnterObserver {
+    private static final String CSS_COLOR = "color";
+    private static final String CSS_MARGIN_TOP = "margin-top";
+
     private final AuthUseCase authUseCase;
     private final IUserRepository userRepository;
 
@@ -58,9 +61,9 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         Span subtitle = new Span("Gunakan kredensial akun untuk melanjutkan");
         subtitle.getStyle()
                 .set("font-size", "0.78rem")
-                .set("color", "#475569")
+                .set(CSS_COLOR, "#475569")
                 .set("text-align", "center")
-                .set("margin-top", "0.3rem")
+                .set(CSS_MARGIN_TOP, "0.3rem")
                 .set("margin-bottom", "0.45rem");
 
         VerticalLayout header = new VerticalLayout(logoRow, subtitle);
@@ -89,7 +92,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         loginButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         loginButton.addClassName("sc-auth-signin-btn");
         loginButton.addClickShortcut(Key.ENTER);
-        loginButton.getStyle().set("margin-top", "0.55rem");
+        loginButton.getStyle().set(CSS_MARGIN_TOP, "0.55rem");
 
         loginButton.addClickListener(event -> {
             progressBar.setVisible(true);
@@ -113,11 +116,11 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
                 .set("text-align", "center")
                 .set("width", "100%")
                 .set("font-size", "0.76rem")
-                .set("color", "#64748B")
-                .set("margin-top", "0.45rem");
+                .set(CSS_COLOR, "#64748B")
+                .set(CSS_MARGIN_TOP, "0.45rem");
         registerFooter.add("Belum punya akun? ");
         RouterLink regLink = new RouterLink("Daftar Akun Kantin", RegisterView.class);
-        regLink.getStyle().set("color", "#4F7DF3").set("text-decoration", "none").set("font-weight", "500");
+        regLink.getStyle().set(CSS_COLOR, "#4F7DF3").set("text-decoration", "none").set("font-weight", "500");
         registerFooter.add(regLink);
 
         card.add(header, usernameField, passwordField, progressBar, loginButton, registerFooter);

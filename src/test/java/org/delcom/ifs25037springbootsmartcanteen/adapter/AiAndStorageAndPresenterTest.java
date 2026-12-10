@@ -222,7 +222,7 @@ class AiAndStorageAndPresenterTest {
         assertThrows(DomainException.class, () -> new OpenAiCanteenService(
                 "https://delcom.org/api/v1", "k", "m", new StubHttpClient(0, "", new InterruptedException("stop"))
         ).generatePredictionPlan("p", WeatherCondition.NORMAL, List.of()));
-        // Clear interrupted flag set by catch(InterruptedException)
+        // Reset the thread interrupt status left behind by the simulated interruption
         Thread.interrupted();
     }
 

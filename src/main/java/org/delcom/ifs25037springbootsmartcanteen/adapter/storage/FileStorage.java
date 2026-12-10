@@ -12,6 +12,7 @@ import java.util.UUID;
 
 public class FileStorage {
     public static final int MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
+    private static final String UPLOADS_PREFIX = "/uploads/";
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(".png", ".jpg", ".jpeg", ".webp");
     private static final byte[] PNG_SIG = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
     private static final byte[] JPEG_SIG = new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
@@ -43,17 +44,17 @@ public class FileStorage {
             Files.createDirectories(folder);
             Path target = folder.resolve(filename).normalize();
             Files.write(target, content);
-            return "/uploads/" + subDir + "/" + filename;
+            return UPLOADS_PREFIX + subDir + "/" + filename;
         } catch (IOException e) {
             throw new ValidationException("Gagal menyimpan file gambar");
         }
     }
 
     public void deleteIfExists(String publicPath) {
-        if (publicPath == null || !publicPath.startsWith("/uploads/")) {
+        if (publicPath == null || !publicPath.startsWith(UPLOADS_PREFIX)) {
             return;
         }
-        String relative = publicPath.substring("/uploads/".length());
+        String relative = publicPath.substring(UPLOADS_PREFIX.length());
         Path target = baseDir.resolve(relative).normalize();
         if (!target.startsWith(baseDir)) {
             return;
